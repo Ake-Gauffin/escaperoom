@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape room Laboratorium 2042</title>
+<meta name="claude:search" content="Ett interaktivt escape room i matematik i sci-fi-stil. Grupper löser fem matematikuppgifter i valfri ordning och sedan en sista summauppgift (algebra, derivata, integraler, trigonometri, polynom) mot en nedräkning på 60 minuter och skriver in koder för att låsa upp nästa station. Mörkt laboratorietema med neonfärger. Liknar ett digitalt exit-game eller escape room för klassrummet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{--bg:#05070f;--card:#0d1327;--line:#26325a;--txt:#e8eeff;--mut:#9fb0da;--red:#ff2e4d;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#3a1020 0%,#0b1124 40%,#05070f 100%) fixed;color:var(--txt);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5}
+.mono{font-family:'JetBrains Mono',monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.haz{height:14px;background:repeating-linear-gradient(45deg,#ffcc00 0 14px,#111 14px 28px)}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.alarm{font-size:12px;letter-spacing:4px;color:#ff7a88;font-weight:700}
+h1{margin:4px 0 0;font-size:clamp(40px,9vw,76px);line-height:1;color:var(--red);letter-spacing:2px;text-shadow:0 0 28px #ff2e4d88}
+.timer{border:3px solid var(--red);border-radius:18px;background:#05070f;padding:8px 20px;text-align:center;box-shadow:0 0 30px #ff2e4d55}
+.timer small{display:block;font-size:11px;letter-spacing:4px;color:#ff8a96;font-weight:700}
+.timer b{font-size:clamp(34px,7vw,52px);color:var(--red);line-height:1.1}
+.timer.idle b{color:#6b7490}.timer.idle{border-color:#3a4268;box-shadow:none}
+.timer.done{border-color:#38e8a0;box-shadow:0 0 30px #38e8a055}.timer.done b{color:#38e8a0}.timer.done small{color:#38e8a0}
+.timer.low b{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:22px 0 20px}
+.tab{background:#0d1327;color:var(--mut);border:2px solid #26325a;border-radius:12px;min-height:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:500 11px 'Space Grotesk',sans-serif;transition:all .25s}
+.tab .tn{font:700 18px 'JetBrains Mono',monospace;line-height:24px;height:24px;display:flex;align-items:center}.tab .tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.d{background:color-mix(in srgb,var(--c) 22%,#05070f);border-color:var(--c);color:#fff}
+.tab.a{border-color:var(--c);color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--c) 70%,transparent)}
+.tab:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.hub{display:grid;gap:10px}
+.hc{background:#05070f;color:#fff;border:2px solid var(--c);text-align:left;display:flex;align-items:center;gap:14px;font:500 16px 'Space Grotesk',sans-serif;padding:12px 16px;width:100%}
+.hc .num{width:44px;height:44px;font-size:22px}.hc .ht{flex:1;min-width:0}.hc .ht b{display:block;font-size:18px}.hc small{color:var(--mut);font-size:13px}
+.hc .hs{font-weight:700;color:var(--c);font-size:14px;white-space:nowrap}
+.hc.d{background:color-mix(in srgb,var(--c) 14%,#05070f)}
+.hc:disabled{opacity:.5;cursor:not-allowed;filter:none;border-style:dashed}
+.hc.glow{animation:gl 1.4s infinite}@keyframes gl{50%{box-shadow:0 0 26px var(--c)}}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.tb{position:fixed;bottom:-6px;width:46px;height:160px;z-index:29;pointer-events:none;animation:up .6s cubic-bezier(.2,1.3,.4,1) backwards;transform-origin:50% 100%}
+.tb svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px rgba(160,230,255,.35))}
+@keyframes up{from{transform:translateY(130%)}}
+.tb.sh{animation:shk .07s infinite}.tb.sh svg{filter:drop-shadow(0 0 16px #fff)}
+@keyframes shk{0%,100%{transform:translateX(-3px) rotate(-4deg)}50%{transform:translateX(3px) rotate(4deg)}}
+.tb.bk{opacity:0;transform:scale(.4);transition:all .12s}
+.bub{animation:bb 1s infinite ease-in}.bub.b2{animation-delay:.5s}@keyframes bb{from{transform:translateY(12px);opacity:1}to{transform:translateY(-16px);opacity:0}}
+@media (max-width:560px){.tab .tl{font-size:9px}.hc .hs{display:none}}
+</style>
+<div class="haz"></div>
+<div class="wrap">
+<div class="top"><div><div class="alarm" id="alarm">LABORATORIUM 2042 · ALLA DÖRRAR LÅSTA</div><h1 id="h1">SYSTEMFEL</h1></div>
+<div class="timer idle" id="timer"><small>NEDRÄKNING</small><b class="mono" id="tt">60:00</b></div></div>
+<div class="steps" id="steps"></div><div id="main"></div>
+<div style="margin-top:22px;text-align:center"><button class="ghost" id="rsAll" style="--c:#ffd166">Börja om från början</button></div>
+</div>
+<style>
+.card{background:var(--card);border:2px solid var(--c,#26325a);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 0 40px color-mix(in srgb,var(--c,#26325a) 25%,transparent);animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.num{width:58px;height:58px;border-radius:50%;background:var(--c);color:#070a14;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.kick{font-size:12px;letter-spacing:3px;color:var(--c);font-weight:700}
+h2{margin:0;font-size:clamp(22px,4.5vw,30px);line-height:1.15;color:#fff}
+.tag{margin-left:auto;padding:5px 14px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font-size:13px;font-weight:700}
+.story{font-size:18px;color:#c9d6ff;margin:18px 0}
+.formula{background:#05070f;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:clamp(17px,3.6vw,24px);font-weight:700;line-height:1.7}
+.formula small{display:block;font-size:14px;color:var(--mut);font-weight:400}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.3}.fr span:first-child{padding:0 10px 5px;border-bottom:3px solid #fff}.fr span+span{padding:5px 10px 0}
+.int{display:inline-flex;flex-direction:column;font-size:.55em;line-height:1.5;margin:0 6px 0 2px;vertical-align:middle}
+.lab{font-size:12px;letter-spacing:3px;color:var(--c);font-weight:700;margin:22px 0 8px}
+ol{margin:0;padding-left:24px;font-size:17px}li{margin-bottom:9px}
+.ans{margin-top:26px;border:2px dashed var(--c);border-radius:16px;padding:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ans label{display:block;font-size:12px;letter-spacing:3px;color:var(--c);font-weight:700}
+.ans .desc{font-size:15px;color:#c9d6ff;margin:2px 0 12px}
+input{flex:1 1 160px;min-width:0;background:#05070f;border:2px solid var(--line);border-radius:12px;color:#fff;font:700 28px 'JetBrains Mono',monospace;padding:10px 14px;letter-spacing:4px;text-align:center}
+input:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+button{background:var(--c,#ffd166);color:#070a14;border:0;border-radius:12px;font:700 18px 'Space Grotesk',sans-serif;padding:14px 26px;cursor:pointer;min-height:52px}
+button:hover{filter:brightness(1.1)}button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-size:14px;min-height:40px;padding:8px 14px}
+.msg{min-height:26px;margin-top:10px;font-weight:700;font-size:15px}.bad{color:#ff7a88}.ok{color:#38e8a0}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.big{font-size:clamp(34px,8vw,56px);font-weight:700;color:var(--c);line-height:1.1;margin:6px 0}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:22px 0}
+.cd{border:2px solid var(--c);border-radius:14px;background:#05070f;text-align:center;padding:12px 4px}.cd b{display:block;font:700 clamp(22px,5vw,34px) 'JetBrains Mono',monospace;color:#fff}.cd small{font-size:11px;letter-spacing:2px;color:var(--mut)}
+.intro p{font-size:19px;color:#c9d6ff;max-width:720px}
+.bulb{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--c);border:2px solid var(--c);font-size:16px;min-height:44px;padding:8px 16px}.bulb svg{width:22px;height:22px}.hint{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#05070f);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:16px;animation:in .35s ease}
+.door{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at center,#eafff4 0%,#38e8a0 35%,#0b2a22 100%);margin:6px 0 22px;border:2px solid #38e8a0}.pl,.pr{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#1a2342 0 6px,#232d52 6px 12px);border:2px solid #0b1124;animation:op 1.8s .5s cubic-bezier(.7,0,.3,1) forwards;z-index:1}.pl{left:0;--x:-102%}.pr{right:0;--x:102%}@keyframes op{to{transform:translateX(var(--x))}}.door .tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(18px,4vw,28px) 'JetBrains Mono',monospace;color:#05261c;letter-spacing:3px;z-index:0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}.stats div{flex:1 1 150px;background:#05070f;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.stats small{display:block;font-size:11px;letter-spacing:2px;color:var(--mut)}.stats b{font:700 26px 'JetBrains Mono',monospace;color:#fff}
+@media (prefers-reduced-motion:reduce){.pl{transform:translateX(-102%)}.pr{transform:translateX(102%)}}
+.over{position:fixed;inset:0;background:#05070fdd;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.over div{max-width:520px;text-align:center;border:3px solid var(--red);border-radius:22px;background:#0d1327;padding:30px}.over h2{color:var(--red);font-size:38px}
+</style>
+<script>
+(function(){
+var DEC=function(s){return atob(s)};
+// Svar och lärarkoder ligger kodade (btoa). Byt ut med btoa('svar') i konsolen om du vill ändra.
+var DUR=60*60*1000, KEY='escape2042v2';
+var fr=function(n,d){return '<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>'};
+var S=[
+{c:'#ff4d5e',t:'Det låsta säkerhetssystemet',tag:'Rationella uttryck · Algebra',a:'Mw==',
+ h:['<b>Ledtråd 1 – Faktorisering</b><br>Försök att skriva både täljaren och nämnaren som produkter av två faktorer. Finns det några gemensamma faktorer?','<b>Ledtråd 2 – Förenkling</b><br>Använd konjugatregeln eller faktorisering av typen x² − a². Kan du förkorta uttrycket?','<b>Ledtråd 3 – Kontrollera definitionsmängden</b><br>Tänk på att nämnaren aldrig får vara noll. Vilka värden gör den ursprungliga nämnaren noll?'],
+ story:'Säkerhetssystemet har låst sig. För att komma vidare måste ni förenkla uttrycket som systemet visar.',
+ f:'Systemet visar:&nbsp; '+fr('x² − 4','x² − 2x'),
+ tasks:['Faktorisera täljaren och nämnaren.','Förenkla uttrycket så långt som möjligt.','Vilka värden får x inte anta?','Beräkna uttryckets värde när x = 1.'],
+ lab:'Kod',desc:'Värdet på uttrycket när x = 1'},
+{c:'#ff9f1c',t:'Reaktoröverhettning',tag:'Derivata · Extrempunkter · GeoGebra',a:'NDk=',
+ h:['<b>Ledtråd 1 – Undersök grafen</b><br>Skriv in funktionen i GeoGebra. Titta efter de punkter där grafen byter riktning.','<b>Ledtråd 2 – Derivatan</b><br>En extrempunkt kan hittas genom att sätta derivatan lika med noll: T′(t) = 0.','<b>Ledtråd 3 – Andraderivatan</b><br>Använd andraderivatan för att avgöra om en extrempunkt är ett maximum eller minimum: T″(t) &lt; 0 ger maximum.<br><i>Tips: i GeoGebra kan ni använda kommandot Extrempunkt(f) för att kontrollera era resultat.</i>'],
+ story:'Reaktorns temperatur stiger okontrollerat. Hitta när temperaturen är som högst och hur hög den blir, så att ni kan stänga av reaktorn i tid.',
+ f:'T(t) = −0,5t³ + 6t² − 13,5t + 20<small>t = tid i minuter, T(t) = temperaturindikator</small>',
+ tasks:['Skriv in funktionen i GeoGebra.','Rita grafen och undersök var funktionen har sina extrempunkter.','Beräkna T′(t) och lös T′(t) = 0.','Använd andraderivatan för att avgöra vilken punkt som är en maxpunkt.','Ta reda på temperaturindikatorns värde vid maxpunkten.'],
+ lab:'Kod',desc:'Maxvärdet, avrundat till heltal'},
+{c:'#2ec4ff',t:'Nödförsörjningen',tag:'Integraler · Primitiva funktioner',a:'MjE=',
+ h:['<b>Ledtråd 1 – Primitiv funktion</b><br>Vilken funktion får ni om ni integrerar 2t + 4? Tänk på potensregeln för integrering.','<b>Ledtråd 2 – Bestämd integral</b><br>Sätt in integrationsgränserna 0 och 3 i er primitiva funktion.','<b>Ledtråd 3 – Tolkning</b><br>Integralen beskriver den totala mängden vatten som pumpats in. Vilken enhet ska svaret ha?'],
+ story:'Laboratoriets nödförsörjning behöver vatten. Räkna ut hur mycket vatten som pumpas in i tanken. Pumpen har varit igång i 3 minuter.',
+ f:'f(t) = 2t + 4<small>f(t) i liter per minut, t i minuter</small><span style="font-size:1.4em;vertical-align:middle">∫</span><span class="int"><span>3</span><span>0</span></span>(2t + 4) dt',
+ tasks:['Bestäm en primitiv funktion till f(t).','Beräkna den bestämda integralen från 0 till 3.','Förklara vad integralens värde betyder i den här situationen.'],
+ lab:'Kod',desc:'Antalet liter som har pumpats in'},
+{c:'#38e8a0',t:'Navigationssystemet',tag:'Trigonometri · Areasatsen · Muntlig redovisning',a:'MzA=',tc:'NA==',
+ h:['<b>Ledtråd 1 – Vilken information har ni?</b><br>Ni känner till två sidlängder och vinkeln mellan dem. Vilken trigonometrisk formel kan användas för att beräkna arean?','<b>Ledtråd 2 – Areasatsen</b><br>Kom ihåg att arean för en triangel kan beräknas med: A = '+fr('a · b · sin(C)','2'),'<b>Ledtråd 3 – Sinusvärdet</b><br>Vad är sin(30°)? Glöm inte att kontrollera att räknaren är inställd på grader (DEG).<br><i>Kom ihåg: ni ska kunna förklara för läraren varför ni använder just denna formel och hur vinkeln påverkar arean.</i>'],
+ story:'Navigationssystemet har tappat kontakten med en viktig station. För att återställa systemet måste ni beräkna det triangelformade området mellan tre navigationspunkter. Systemet godkänner inte bara ett svar: ni måste också kunna förklara hur ni kom fram till det.',
+ f:'Sida A–B: 10 meter<br>Sida A–C: 12 meter<br>Vinkeln mellan sidorna: 30°',
+ tasks:['Beräkna triangelns area.','Förbered en kort muntlig presentation: vilken matematisk metod ni använder, varför just den metoden passar uppgiften och hur vinkeln påverkar triangelns area.','Presentera lösningen för läraren. Ni måste kunna motivera era beräkningar för att få ledtråden till nästa station.'],
+ lab:'Area',desc:'Triangelns area i m²',tlab:'Lärarens ledtråd',tdesc:'Presentera för läraren. Läraren ger er en ledtråd (en siffra) när ni har motiverat era beräkningar.'},
+{c:'#b58cff',t:'Den korrupta minneskärnan',tag:'Polynom · Polynomekvationer',tc:'NQ==',
+ h:['<b>Ledtråd 1 – Börja med formen</b><br>En andragradsekvation kan skrivas ax² + bx + c = 0. Vilka samband finns mellan ekvationens koefficienter och dess lösningar?','<b>Ledtråd 2 – Sambandet mellan rötterna</b><br>Om lösningarna är x₁ och x₂ gäller: x₁ + x₂ = −'+fr('b','a')+' och x₁ · x₂ = '+fr('c','a'),'<b>Ledtråd 3 – Konstruera ekvationen</b><br>Använd summan och produkten för att skapa en andragradsekvation. Kontrollera sedan att den har två olika reella lösningar.'],
+ story:'Ni har återställt de fyra första systemen. Men det sista systemet kräver en specialkonstruerad matematisk kod. Datorn har tappat bort den ursprungliga ekvationen, men har lyckats återställa viss information om dess lösningar.',
+ f:'Information från datorn:<br>Andra graden<br>Två olika reella lösningar<br>Summan av lösningarna = 7<br>Produkten av lösningarna = 10',
+ tasks:['Konstruera en andragradsekvation som uppfyller samtliga villkor.','Lös ekvationen och kontrollera att lösningarna stämmer med informationen från datorn.','Förklara hur ni kom fram till er ekvation.','Undersök om det finns fler ekvationer som uppfyller villkoren.','Presentera er ekvation för läraren: hur ni kom fram till den, hur ni löste den och att lösningarna uppfyller alla villkor. När läraren godkänt resonemanget får ni lärarens kod.'],
+ tlab:'Lärarens kod',tdesc:'Läraren ger er koden när ni har motiverat er ekvation.'}
+];
+var st,names=['Station 1','Station 2','Station 3','Station 4','Station 5','Dörren'],GOLD='#ffd166',FINAL='MTEy';
+var LOCK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function fresh(){return {start:null,end:null,view:null,done:[0,0,0,0,0],sub:0,codes:[],tcodes:[],fails:0,h:[0,0,0,0,0],won:0,dismissed:false}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.done)return o}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+st=load();
+var $=function(i){return document.getElementById(i)};
+function norm(v){return String(v).trim().replace(',','.').replace(/\s/g,'')}
+function ok(v,enc){var a=norm(v),b=DEC(enc);return a===b||(a!==''&&!isNaN(a)&&Number(a)===Number(b))}
+function nDone(){var n=0;st.done.forEach(function(x){if(x)n++});return n}
+function allDone(){return nDone()===5}
+function open(i){st.view=i;save();render();window.scrollTo(0,0)}
+function bars(){
+ var h='';
+ for(var i=0;i<6;i++){var c=i<5?S[i].c:GOLD,d=i<5?st.done[i]:st.won,lk=i===5&&!allDone();
+  h+='<button class="tab'+(d?' d':'')+(st.view===i?' a':'')+(lk?' lk':'')+'" data-i="'+i+'" style="--c:'+c+'"'+((lk||!st.start)?' disabled':'')+' aria-label="Station '+(i+1)+(lk?' (låst)':'')+'"><span class="tn">'+(d?'✓':lk?LOCK:(i+1))+'</span><span class="tl">'+names[i]+'</span></button>'}
+ $('steps').innerHTML=h;
+ Array.prototype.forEach.call($('steps').querySelectorAll('.tab'),function(b){b.onclick=function(){open(+b.dataset.i)}});
+}
+function skin(){var h=$('h1'),a=$('alarm');
+ if(st.won){h.textContent='DÖRREN ÖPPNAS';h.style.color='#38e8a0';h.style.textShadow='0 0 28px #38e8a088';a.textContent='LABORATORIUM 2042 · ALLA SYSTEM ONLINE';a.style.color='#38e8a0'}
+ else{h.textContent='SYSTEMFEL';h.style.color='';h.style.textShadow='';a.textContent=allDone()?'LABORATORIUM 2042 · SISTA DÖRREN VÄNTAR':'LABORATORIUM 2042 · ALLA DÖRRAR LÅSTA';a.style.color=''}}
+function intro(m){m.innerHTML='<div class="card intro" style="--c:#ff2e4d"><div class="kick">UPPDRAG</div><h2>Ni är inlåsta</h2><p>Året är 2042. Ett forskningslaboratorium har drabbats av ett systemfel. En automatisk säkerhetsfunktion har låst alla dörrar och startat en nedräkning.</p><p>För att låsa upp laboratoriet måste ni återställa <b style="color:#ffd166">fem säkerhetssystem</b>. Ni väljer själva i vilken ordning ni tar dem. När alla fem är klara låses <b style="color:#ffd166">station 6, sista dörren</b>, upp. Ni har <b style="color:#ffd166">60 minuter</b>.</p><p class="note">GeoGebra och miniräknare får användas. Spara alla koder ni får, ni behöver dem i slutet.</p><button id="go" style="--c:#ff2e4d;margin-top:10px">Starta nedräkningen</button></div>';
+ $('go').onclick=function(){st.start=Date.now();save();render();tick()}}
+function hub(m){
+ var h='<div class="card" style="--c:#ff2e4d"><div class="kick">VÄLJ STATION</div><h2>'+nDone()+' av 5 system återställda</h2><p class="note" style="font-size:16px;margin:8px 0 18px">Ta stationerna i vilken ordning ni vill. Station 6 är låst tills alla fem är klara.</p><div class="hub">';
+ for(var i=0;i<5;i++){var d=st.done[i];h+='<button class="hc'+(d?' d':'')+'" data-i="'+i+'" style="--c:'+S[i].c+'"><span class="num">'+(i+1)+'</span><span class="ht"><b>'+S[i].t+'</b><small>Station '+(i+1)+'</small></span><span class="hs">'+(d?'✓ Klar':'Ej löst')+'</span></button>'}
+ var u=allDone();
+ h+='<button class="hc'+(u?' glow':'')+'" data-i="5" style="--c:'+GOLD+'"'+(u?'':' disabled')+'><span class="num">'+(u?'6':LOCK)+'</span><span class="ht"><b>Sista dörren</b><small>'+(u?'Upplåst! Dags för huvudkoden':'Låses upp när alla fem är klara')+'</small></span><span class="hs">'+(u?'Öppna':'Låst')+'</span></button></div></div>';
+ m.innerHTML=h;Array.prototype.forEach.call(m.querySelectorAll('.hc'),function(b){b.onclick=function(){open(+b.dataset.i)}})}
+function codeParts(){var c=st.codes,t=st.tcodes;return [[c[0],S[0].c,'STATION 1'],[c[1],S[1].c,'STATION 2'],[c[2],S[2].c,'STATION 3'],[c[3],S[3].c,'ST 4 · AREA'],[t[3],S[3].c,'ST 4 · LÄRARE'],[c[4],S[4].c,'STATION 5']]}
+function chips(){var o='';codeParts().forEach(function(p){o+='<div class="cd" style="--c:'+p[1]+'"><b>'+p[0]+'</b><small>'+p[2]+'</small></div>'});return o}
+function last(m){
+ var h='<button class="ghost" id="bk" style="margin-bottom:14px">← Alla stationer</button><div class="card" style="--c:'+GOLD+'"><div class="hd"><div class="num">6</div><div><div class="kick">STATION 6 · SISTA DÖRREN</div><h2>Huvudlåset</h2></div><div class="tag">Addition · Alla koder</div></div><p class="story">Alla fem system är online, men dörrens huvudlås kräver en sista kod. Låset vill ha summan av alla koder ni har samlat in på vägen.</p><div class="lab">ERA KODER</div><div class="codes" style="margin-top:0">'+chips()+'</div><div class="lab">ERA UPPDRAG</div><ol><li>Titta på koderna ovan. Station 4 gav två koder: arean och lärarens ledtråd.</li><li>Addera alla sex koderna.</li><li>Skriv in summan som huvudkod.</li></ol><div class="ans" id="ans"><label>HUVUDKOD · SUMMAN</label><div class="desc">Summan av alla koder</div><div class="row"><input id="in" inputmode="decimal" autocomplete="off" aria-label="Summan" placeholder="?"><button id="ck">Öppna dörren</button></div><div class="msg" id="msg"></div></div></div>';
+ m.innerHTML=h;var inp=$('in');$('bk').onclick=function(){open(null)};
+ function go(){if(ok(inp.value,FINAL)){$('msg').className='msg ok';$('msg').textContent='HUVUDKOD GODKÄND!';st.won=1;st.end=Date.now();save();setTimeout(function(){render();celebrate()},500)}
+  else{st.fails++;save();var a=$('ans');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');$('msg').className='msg bad';$('msg').textContent='Fel kod. Har ni tagit med alla sex koderna?'}}
+ $('ck').onclick=go;inp.onkeydown=function(e){if(e.key==='Enter')go()}}
+function finale(m){
+ var used=(st.end||Date.now())-st.start,left=Math.max(0,DUR-used),f=function(ms){var a=Math.floor(ms/60000),b=Math.floor(ms%60000/1000);return (a<10?'0':'')+a+':'+(b<10?'0':'')+b},hn=0;(st.h||[]).forEach(function(x){hn+=x});
+ m.innerHTML='<div class="card" style="--c:#38e8a0"><div class="hd"><div class="num">6</div><div><div class="kick">SLUTSTATION KLAR</div><h2>Ni klarade det!</h2></div></div><p class="story">Reaktorn är nedkyld, nödvattnet rinner, navigationen är online och den sista koden är inmatad. Huvudlåset släpper. Dörren glider upp …</p><div class="door"><div class="tx">ESCAPE KLARAT</div><div class="pl"></div><div class="pr"></div></div><div class="stats"><div><small>TID KVAR</small><b>'+f(left)+'</b></div><div><small>TID ANVÄND</small><b>'+f(used)+'</b></div><div><small>LEDTRÅDAR</small><b>'+hn+'</b></div></div><div class="lab">ERA KODER</div><div class="codes" style="margin-top:0">'+chips()+'</div><div class="big">Laboratoriet är upplåst. Visa den här sidan för läraren!</div><div class="row" style="margin-top:18px"><button id="bang" style="--c:#ffd166">Spräng fler provrör!</button></div></div>';
+ $('bang').onclick=celebrate}
+function station(m,i){
+ var s=S[i],stage2=(i===3&&st.sub===1),teacher=stage2||!s.a,isDone=st.done[i],lab=teacher?s.tlab:s.lab,d=teacher?(stage2?'<span class="ok">Rätt svar, arean är godkänd! Nu är det bara läraren kvar.</span><br>':'')+s.tdesc:s.desc;
+ var h='<button class="ghost" id="bk" style="margin-bottom:14px">← Alla stationer</button><div class="card" style="--c:'+s.c+'"><div class="hd"><div class="num">'+(i+1)+'</div><div><div class="kick">STATION '+(i+1)+'</div><h2>'+s.t+'</h2></div></div><p class="story">'+s.story+'</p><div class="formula">'+s.f+'</div><div class="lab">ERA UPPDRAG</div><ol>';
+ s.tasks.forEach(function(t){h+='<li>'+t+'</li>'});
+ h+='</ol>';
+ if(isDone){h+='<div class="ans"><label>STATION KLAR ✓</label><div class="desc ok">Det här systemet är redan återställt. Spara koden: <b style="color:#fff;font-family:JetBrains Mono,monospace">'+(i===3?st.codes[3]+' och '+st.tcodes[3]:st.codes[i])+'</b></div><div class="row"><button id="bk2">Till stationerna</button></div></div></div>';
+  m.innerHTML=h;$('bk').onclick=$('bk2').onclick=function(){open(null)};return}
+ h+='<div class="hints" id="hints"></div><div class="ans" id="ans"><label>'+(teacher?'LÄRARKOD · ':'ERHÅLL KOD · ')+lab.toUpperCase()+'</label><div class="desc">'+d+'</div><div class="row"><input id="in" inputmode="decimal" autocomplete="off" aria-label="'+lab+'" placeholder="?"><button id="ck">Skicka</button></div><div class="msg" id="msg"></div></div></div>';
+ m.innerHTML=h;var inp=$('in');$('bk').onclick=function(){open(null)};
+ var bulbSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+ function hints(){var n=st.h[i]||0,o='<div class="lab" style="margin-top:22px">LEDTRÅDAR</div>';for(var k=0;k<n;k++)o+='<div class="hint">'+s.h[k]+'</div>';
+  o+='<div style="margin-top:10px">'+(n<3?'<button class="bulb" id="hb" aria-label="Visa ledtråd">'+bulbSvg+'Visa ledtråd ('+n+'/3)</button>':'<span class="note">Alla ledtrådar är använda. Be läraren om hjälp.</span>')+'</div>';
+  $('hints').innerHTML=o;var b=$('hb');if(b)b.onclick=function(){st.h[i]=n+1;save();hints()}}
+ hints();
+ function go(){var enc=teacher?s.tc:s.a;
+  if(ok(inp.value,enc)){st.fails=0;$('msg').className='msg ok';var v=norm(inp.value);
+   if(!teacher&&s.tc){$('msg').textContent='Rätt! Ett steg kvar …';st.sub=1;st.codes[i]=v;save();setTimeout(render,700)}
+   else{$('msg').textContent='Rätt! Systemet återställs …';if(i===3)st.tcodes[3]=v;else st.codes[i]=v;st.done[i]=1;st.sub=0;st.view=allDone()?5:null;save();setTimeout(function(){render();window.scrollTo(0,0)},800)}}
+  else if(teacher&&s.a&&ok(inp.value,s.a)){$('msg').className='msg ok';$('msg').textContent='Arean är redan godkänd. Skriv in lärarens ledtråd här.'}
+  else{st.fails++;save();var a=$('ans');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');$('msg').className='msg bad';$('msg').textContent=st.fails>=3?'Fel kod. Be läraren om ett ledtrådskort.':'Fel kod. Kontrollera era beräkningar och försök igen.'}}
+ $('ck').onclick=go;inp.onkeydown=function(e){if(e.key==='Enter')go()}}
+function render(){
+ bars();skin();var m=$('main');
+ if(!st.start)return intro(m);
+ if(st.won)return finale(m);
+ if(st.view===5&&allDone())return last(m);
+ if(st.view!==null&&st.view>=0&&st.view<5)return station(m,st.view);
+ st.view=null;hub(m)}
+/* ---------- konfetti och kanoner ---------- */
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,cv,cx,P=[],raf=0,W=0,H=0,COL=['#ff4d5e','#ff9f1c','#2ec4ff','#38e8a0','#b58cff','#ffd166','#ffffff'];
+function rs(){var d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function setup(){if(cv)return;cv=document.createElement('canvas');cv.id='cf';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d');rs();addEventListener('resize',rs)}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shoot(x,y,ang,spread,n,sp){for(var i=0;i<n;i++){var a=ang+(Math.random()-.5)*spread,v=sp*(.4+Math.random()*.6);P.push({k:Math.random()<.18?1:0,x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:7+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,tw:Math.random()*6,c:rnd(COL),t:0,life:200+Math.random()*140,g:.28,d:.982})}}
+function rain(n){for(var i=0;i<n;i++)P.push({k:Math.random()<.2?1:0,x:Math.random()*W,y:-12,vx:(Math.random()-.5)*2,vy:1+Math.random()*3,w:7+Math.random()*6,h:4+Math.random()*4,r:Math.random()*6.28,vr:(Math.random()-.5)*.25,tw:Math.random()*6,c:rnd(COL),t:0,life:600,g:.07,d:.97})}
+function burst(x,y,n){var c1=rnd(COL),c2=rnd(COL);for(var i=0;i<n;i++){var a=Math.random()*6.283,v=2+Math.random()*6.5;P.push({k:2,x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:i%2?c1:c2,t:0,life:60+Math.random()*50,g:.07,d:.96})}}
+function loop(){cx.clearRect(0,0,W,H);var keep=[];
+ for(var i=0;i<P.length;i++){var p=P[i];p.t++;p.vx*=p.d;p.vy=p.vy*p.d+p.g;p.x+=p.vx;p.y+=p.vy;if(p.t>=p.life||p.y>H+30)continue;keep.push(p);
+  cx.globalAlpha=Math.max(0,Math.min(1,(p.life-p.t)/40));cx.fillStyle=p.c;
+  if(p.k===2){cx.strokeStyle=p.c;cx.lineWidth=2.2;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*2.5,p.y-p.vy*2.5);cx.stroke()}
+  else if(p.k===5){cx.strokeStyle=p.c;cx.lineWidth=7*(1-p.t/p.life);cx.beginPath();cx.arc(p.x,p.y,6+p.t*6,0,6.283);cx.stroke()}
+  else{p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);if(p.k!==4)cx.scale(1,Math.cos(p.tw+p.t*.22));
+   if(p.k===1){cx.beginPath();cx.arc(0,0,p.h*.9,0,6.283);cx.fill()}
+   else if(p.k===3){cx.beginPath();cx.moveTo(-p.w/2,p.h/2);cx.lineTo(p.w/2,p.h/3);cx.lineTo(0,-p.h/2);cx.closePath();cx.fill()}
+   else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+   cx.restore()}}
+ cx.globalAlpha=1;P=keep;if(P.length)raf=requestAnimationFrame(loop);else{raf=0;cx.clearRect(0,0,W,H)}}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+var run=0,TS='<svg viewBox="0 0 40 140" aria-hidden="true"><rect class="cork" x="9" y="0" width="22" height="13" rx="2.5" fill="#c68b4e"/><path d="M9 62H31V112a11 11 0 0 1-22 0Z" fill="CC"/><path d="M8 12V112a12 12 0 0 0 24 0V12" fill="rgba(210,242,255,.10)" stroke="#bfe9ff" stroke-width="2.4"/><rect x="5" y="10" width="30" height="6" rx="3" fill="none" stroke="#bfe9ff" stroke-width="2.4"/><path d="M13 70V108" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="86" r="2.4" fill="#fff" fill-opacity=".6" class="bub"/><circle cx="25" cy="74" r="1.8" fill="#fff" fill-opacity=".6" class="bub b2"/></svg>';
+function clearTubes(){Array.prototype.forEach.call(document.querySelectorAll('.tb'),function(e){e.remove()})}
+function tubes(){clearTubes();var n=W<560?5:7,cols=[S[0].c,S[1].c,S[2].c,S[3].c,S[4].c,GOLD,'#ff4d5e'];
+ for(var i=0;i<n;i++){var x=W*(.07+.86*i/(n-1)),e=document.createElement('div');e.className='tb';e.dataset.c=cols[i];e.style.left=(x-23)+'px';e.style.animationDelay=(i*.08)+'s';e.innerHTML=TS.replace('CC',cols[i]);document.body.appendChild(e)}}
+function pop(x,y,col){var k=RM?.4:1,i,a,v;
+ P.push({k:5,x:x,y:y,vx:0,vy:0,vr:0,r:0,tw:0,c:'#ffffff',t:0,life:22,g:0,d:1});
+ for(i=0;i<30*k;i++){a=-1.57+(Math.random()-.5)*1.9;v=6+Math.random()*15;P.push({k:1,x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:0,h:3+Math.random()*5,r:0,vr:0,tw:0,c:col,t:0,life:110+Math.random()*60,g:.32,d:.985})}
+ for(i=0;i<16*k;i++){a=-1.57+(Math.random()-.5)*2.4;v=5+Math.random()*13;P.push({k:3,x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:8+Math.random()*9,h:8+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.6,tw:Math.random()*6,c:'#d6f4ff',t:0,life:130+Math.random()*50,g:.3,d:.985})}
+ shoot(x,y,-1.57,1.2,Math.round(70*k),Math.max(15,Math.min(28,H/34)));
+ P.push({k:4,x:x,y:y+6,vx:(Math.random()-.5)*5,vy:-(16+Math.random()*8),w:12,h:9,r:0,vr:.3,tw:0,c:'#c68b4e',t:0,life:220,g:.35,d:.99});kick()}
+function celebrate(){setup();var my=++run;tubes();
+ var els=Array.prototype.slice.call(document.querySelectorAll('.tb')).sort(function(){return Math.random()-.5});
+ els.forEach(function(e,i){var t0=500+i*420;
+  setTimeout(function(){if(my===run&&st.won)e.classList.add('sh')},t0);
+  setTimeout(function(){if(my!==run||!st.won)return;var b=e.getBoundingClientRect();pop(b.left+b.width/2,b.top+10,e.dataset.c);e.classList.remove('sh');e.classList.add('bk')},t0+900)});
+ if(!RM){var f=0,t2=setInterval(function(){if(my!==run||!st.won||++f>14){clearInterval(t2);return}burst(W*(.12+Math.random()*.76),H*(.1+Math.random()*.35),60);rain(14);kick()},450)}}
+function clearFx(){run++;P=[];if(cx)cx.clearRect(0,0,W,H);clearTubes()}
+var iv;
+function tick(){clearInterval(iv);var t=$('timer'),tt=$('tt');
+ function u(){if(!st.start){t.className='timer idle';tt.textContent='60:00';return}
+  var left=Math.max(0,DUR-((st.end||Date.now())-st.start));var mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);
+  tt.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;t.className='timer'+(st.end?' done':left<5*60000?' low':'');
+  if(left===0&&!st.end){clearInterval(iv);if(!st.won&&!st.dismissed){var o=document.createElement('div');o.className='over';o.innerHTML='<div><h2>Tiden är slut</h2><p>Dörrarna förblir låsta … tills läraren säger något annat.</p><button id="cl" style="--c:#ff2e4d">Fortsätt ändå</button></div>';document.body.appendChild(o);$('cl').onclick=function(){st.dismissed=true;save();o.remove()}}}}
+ u();iv=setInterval(u,500)}
+var rb=$('rsAll'),rt;
+function reset(){st=fresh();save();clearFx();var o=document.querySelector('.over');if(o)o.remove();render();tick();window.scrollTo(0,0)}
+rb.onclick=function(){if(rb.dataset.s){rb.dataset.s='';rb.textContent='Börja om från början';clearTimeout(rt);reset()}else{rb.dataset.s=1;rb.textContent='Säker? Tryck igen för att nollställa allt';rt=setTimeout(function(){rb.dataset.s='';rb.textContent='Börja om från början'},4000)}};
+render();tick();
+})();
+</script>
+</body>
+</html>
